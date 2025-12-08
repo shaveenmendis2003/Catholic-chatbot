@@ -8,7 +8,7 @@ const getGenAI = (): GoogleGenAI => {
   if (!genAI) {
     const apiKey = process.env.API_KEY;
     if (!apiKey) {
-      console.error("API_KEY is missing from environment variables.");
+      console.error("AIzaSyAigAzMkuVGW_SbmVgrXwJxJ_lT6jlwocY");
     }
     genAI = new GoogleGenAI({ apiKey: apiKey || '' });
   }
@@ -31,10 +31,17 @@ export const initializeChat = (
 2. When referring to "incarnation", ALWAYS use "මාංශගතවීම". DO NOT use "අවතාරය".`;
   }
 
+  // Get current date and time from the device to help with "Saint of the Day" queries
+  const now = new Date();
+  const dateString = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  
+  const dateTimeInstruction = `\n\nCURRENT CONTEXT:\nToday's Date: ${dateString}\nCurrent Time: ${timeString}\nUse this information to answer questions about "today", "current", or the "Saint of the Day".`;
+
   chatSession = ai.chats.create({
     model: 'gemini-2.5-flash',
     config: {
-      systemInstruction: SYSTEM_INSTRUCTION + languageInstruction,
+      systemInstruction: SYSTEM_INSTRUCTION + dateTimeInstruction + languageInstruction,
       temperature: 0.7,
     },
     history: history as Content[],
